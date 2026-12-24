@@ -21,6 +21,11 @@ def compile_step(name):
     subprocess.check_call([sys.executable, '-E', '-s', name], cwd=source)
 
 subprocess.check_call(['tar', '-xf', join(cache, 'src.zip'), '-C', work])
+shutil.copyfile('encounter.py', join(source, 'encounter.py'))
+for module, hook in [('scripts', 'extend_scripts(scripts)'),
+                     ('game_menus', 'extend_menu(game_menus)')]:
+    with open(join(source, 'module_' + module + '.py'), 'a') as output:
+        output.write('\nimport encounter\nencounter.' + hook + '\n')
 with open(join(source, 'build_module.bat')) as instructions:
     steps = [line.split()[1] for line in instructions if line.startswith('python ')]
 if len(steps) != 29:
@@ -47,7 +52,7 @@ for name in ('game_variables.txt', 'map.txt', 'module_config_template.ini', 'mod
         content = data.read().replace(b'\r\n', b'\n')
     with open(path, 'wb') as data:
         data.write(content.replace(b'\n', b'\r\n'))
-target = join(client, 'Modules', 'MapLab')
+target = join(client, 'Modules', 'MapLabSim')
 backup = join(work, 'previous')
 if exists(target):
     os.rename(target, backup)
@@ -57,4 +62,4 @@ except OSError:
     if exists(backup):
         os.rename(backup, target)
     raise
-print('MapLab: ' + target)
+print('MapLabSim: ' + target)
